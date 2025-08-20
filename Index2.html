@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple E-Commerce</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; background: #fafafa; }
+    h1 { text-align: center; }
+    .store, .cart { margin: 2em auto; max-width: 600px; background: #fff; padding: 2em; border-radius: 8px; box-shadow: 0 0 10px #eee;}
+    .product { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1em; padding-bottom: 1em; border-bottom: 1px dashed #eee; }
+    .product img { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; }
+    .product-info { flex: 1; margin-left: 1em; }
+    button { padding: 0.5em 1em; background: #007bff; border: none; border-radius: 4px; color: #fff; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .cart-items { margin-bottom: 1em; }
+    .cart-item { display: flex; justify-content: space-between; margin-bottom: 0.5em; }
+    .total { font-weight: bold; text-align: right; }
+    .checkout { text-align: right; margin-top: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Simple E-Commerce Store</h1>
+  <div class="store">
+    <h2>Products</h2>
+    <div id="product-list"></div>
+  </div>
+  <div class="cart">
+    <h2>Shopping Cart</h2>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="total" id="cart-total"></div>
+    <div class="checkout">
+      <button onclick="checkout()">Checkout</button>
+    </div>
+  </div>
+  <script>
+    // Expanded product list
+    const products = [
+      { id: 1, name: 'T-shirt', price: 299, img: "tshirt.jfif"},
+      { id: 2, name: 'Coffee Mug', price: 199, img: "mug.jfif"},
+      { id: 3, name: 'Notebook', price: 99, img: "book.jfif" },
+      { id: 4, name: 'Water Bottle', price: 249, img:"water.jfif"},
+      { id: 5, name: 'Backpack', price: 799, img:"bag.jfif"},
+      { id: 6, name: 'Cap', price: 149, img: "cap.jfif"},
+      { id: 7, name: 'Sunglasses', price: 499, img: "sun.jfif"},
+      { id: 8, name: 'Bluetooth Speaker', price: 1299, img: "blue.jfif"},
+      { id: 9, name: 'Pen', price: 49, img: "pen.jfif"}
+    ];
+    let cart = [];
+
+    function renderProducts() {
+      const list = document.getElementById('product-list');
+      list.innerHTML = '';
+      products.forEach(product => {
+        list.innerHTML += `
+          <div class="product">
+            <img src="${product.img}" alt="${product.name}">
+            <div class="product-info">
+              <div><strong>${product.name}</strong></div>
+              <div>₹${product.price}</div>
+            </div>
+            <button onclick="addToCart(${product.id})">Add to Cart</button>
+          </div>
+        `;
+      });
+    }
+
+    function renderCart() {
+      const cartDiv = document.getElementById('cart-items');
+      const totalDiv = document.getElementById('cart-total');
+      cartDiv.innerHTML = '';
+      let total = 0;
+      if (cart.length === 0) {
+        cartDiv.innerHTML = '<em>Your cart is empty.</em>';
+      } else {
+        cart.forEach(item => {
+          const product = products.find(prod => prod.id === item.productId);
+          total += product.price * item.quantity;
+          cartDiv.innerHTML += `
+            <div class="cart-item">
+              <span>${product.name} x ${item.quantity}</span>
+              <span>₹${product.price * item.quantity}</span>
+              <button onclick="removeFromCart(${product.id})">Remove</button>
+            </div>
+          `;
+        });
+      }
+      totalDiv.textContent = "Total: ₹" + total;
+    }
+
+    function addToCart(id) {
+      const item = cart.find(i => i.productId === id);
+      if (item) {
+        item.quantity++;
+      } else {
+        cart.push({ productId: id, quantity: 1 });
+      }
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.productId !== id);
+      renderCart();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+      }
+      alert('Thank you for your purchase!');
+      cart = [];
+      renderCart();
+    }
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
